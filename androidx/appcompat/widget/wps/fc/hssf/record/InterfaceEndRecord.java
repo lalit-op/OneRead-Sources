@@ -1,0 +1,42 @@
+package androidx.appcompat.widget.wps.fc.hssf.record;
+
+import androidx.appcompat.widget.wps.fc.util.LittleEndianOutput;
+
+/* JADX INFO: loaded from: classes.dex */
+public final class InterfaceEndRecord extends StandardRecord {
+    public static final InterfaceEndRecord instance = new InterfaceEndRecord();
+    public static final short sid = 226;
+
+    private InterfaceEndRecord() {
+    }
+
+    public static Record create(RecordInputStream recordInputStream) {
+        int iRemaining = recordInputStream.remaining();
+        if (iRemaining == 0) {
+            return instance;
+        }
+        if (iRemaining == 2) {
+            return new InterfaceHdrRecord(recordInputStream);
+        }
+        throw new RecordFormatException("Invalid record data size: " + recordInputStream.remaining());
+    }
+
+    @Override // androidx.appcompat.widget.wps.fc.hssf.record.StandardRecord
+    public int getDataSize() {
+        return 0;
+    }
+
+    @Override // androidx.appcompat.widget.wps.fc.hssf.record.Record
+    public short getSid() {
+        return sid;
+    }
+
+    @Override // androidx.appcompat.widget.wps.fc.hssf.record.StandardRecord
+    public void serialize(LittleEndianOutput littleEndianOutput) {
+    }
+
+    @Override // androidx.appcompat.widget.wps.fc.hssf.record.Record
+    public String toString() {
+        return "[INTERFACEEND/]\n";
+    }
+}

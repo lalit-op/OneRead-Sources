@@ -1,0 +1,62 @@
+package androidx.appcompat.widget.wps.fc.hssf.record;
+
+import a.j;
+import androidx.appcompat.widget.wps.fc.util.HexDump;
+import androidx.appcompat.widget.wps.fc.util.LittleEndianInput;
+import androidx.appcompat.widget.wps.fc.util.LittleEndianOutput;
+
+/* JADX INFO: loaded from: classes.dex */
+public final class FtCblsSubRecord extends SubRecord {
+    private static final int ENCODED_SIZE = 20;
+    public static final short sid = 12;
+    private byte[] reserved;
+
+    public FtCblsSubRecord() {
+        this.reserved = new byte[20];
+    }
+
+    public FtCblsSubRecord(LittleEndianInput littleEndianInput, int i10) {
+        if (i10 != 20) {
+            throw new RecordFormatException(j.h("Unexpected size (", i10, ")"));
+        }
+        byte[] bArr = new byte[i10];
+        littleEndianInput.readFully(bArr);
+        this.reserved = bArr;
+    }
+
+    @Override // androidx.appcompat.widget.wps.fc.hssf.record.SubRecord
+    public Object clone() {
+        FtCblsSubRecord ftCblsSubRecord = new FtCblsSubRecord();
+        byte[] bArr = this.reserved;
+        int length = bArr.length;
+        byte[] bArr2 = new byte[length];
+        System.arraycopy(bArr, 0, bArr2, 0, length);
+        ftCblsSubRecord.reserved = bArr2;
+        return ftCblsSubRecord;
+    }
+
+    @Override // androidx.appcompat.widget.wps.fc.hssf.record.SubRecord
+    public int getDataSize() {
+        return this.reserved.length;
+    }
+
+    public short getSid() {
+        return (short) 12;
+    }
+
+    @Override // androidx.appcompat.widget.wps.fc.hssf.record.SubRecord
+    public void serialize(LittleEndianOutput littleEndianOutput) {
+        littleEndianOutput.writeShort(12);
+        littleEndianOutput.writeShort(this.reserved.length);
+        littleEndianOutput.write(this.reserved);
+    }
+
+    public String toString() {
+        StringBuffer stringBuffer = new StringBuffer("[FtCbls ]\n  size     = ");
+        stringBuffer.append(getDataSize());
+        stringBuffer.append("\n  reserved = ");
+        stringBuffer.append(HexDump.toHex(this.reserved));
+        stringBuffer.append("\n[/FtCbls ]\n");
+        return stringBuffer.toString();
+    }
+}

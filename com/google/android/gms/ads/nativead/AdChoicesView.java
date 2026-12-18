@@ -1,0 +1,20 @@
+package com.google.android.gms.ads.nativead;
+
+import android.content.Context;
+import android.util.AttributeSet;
+import android.widget.RelativeLayout;
+
+/* JADX INFO: loaded from: classes.dex */
+public class AdChoicesView extends RelativeLayout {
+    public AdChoicesView(Context context) {
+        super(context);
+    }
+
+    public AdChoicesView(Context context, AttributeSet attributeSet) {
+        super(context, attributeSet);
+    }
+
+    public AdChoicesView(Context context, AttributeSet attributeSet, int i10) {
+        super(context, attributeSet, i10);
+    }
+}

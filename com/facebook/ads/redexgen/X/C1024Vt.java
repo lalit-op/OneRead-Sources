@@ -1,0 +1,10 @@
+package com.facebook.ads.redexgen.X;
+
+/* JADX INFO: renamed from: com.facebook.ads.redexgen.X.Vt, reason: case insensitive filesystem */
+/* JADX INFO: loaded from: assets/audience_network.dex */
+public class C1024Vt implements BY {
+    @Override // com.facebook.ads.redexgen.X.BY
+    public final BV[] A4L() {
+        return new BV[]{new C1023Vs()};
+    }
+}

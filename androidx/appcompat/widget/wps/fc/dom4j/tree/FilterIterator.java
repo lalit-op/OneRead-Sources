@@ -1,0 +1,54 @@
+package androidx.appcompat.widget.wps.fc.dom4j.tree;
+
+import java.util.Iterator;
+import java.util.NoSuchElementException;
+
+/* JADX INFO: loaded from: classes.dex */
+public abstract class FilterIterator implements Iterator {
+    private boolean first = true;
+    private Object next;
+    protected Iterator proxy;
+
+    public FilterIterator(Iterator it) {
+        this.proxy = it;
+    }
+
+    public Object findNext() {
+        if (this.proxy != null) {
+            while (this.proxy.hasNext()) {
+                Object next = this.proxy.next();
+                if (next != null && matches(next)) {
+                    return next;
+                }
+            }
+            this.proxy = null;
+        }
+        return null;
+    }
+
+    @Override // java.util.Iterator
+    public boolean hasNext() {
+        if (this.first) {
+            this.next = findNext();
+            this.first = false;
+        }
+        return this.next != null;
+    }
+
+    public abstract boolean matches(Object obj);
+
+    @Override // java.util.Iterator
+    public Object next() {
+        if (!hasNext()) {
+            throw new NoSuchElementException();
+        }
+        Object obj = this.next;
+        this.next = findNext();
+        return obj;
+    }
+
+    @Override // java.util.Iterator
+    public void remove() {
+        throw new UnsupportedOperationException();
+    }
+}

@@ -1,0 +1,157 @@
+package androidx.appcompat.widget.wps.fc.hssf.record.aggregates;
+
+import androidx.appcompat.widget.wps.fc.hssf.model.RecordStream;
+import androidx.appcompat.widget.wps.fc.hssf.record.ObjectProtectRecord;
+import androidx.appcompat.widget.wps.fc.hssf.record.PasswordRecord;
+import androidx.appcompat.widget.wps.fc.hssf.record.ProtectRecord;
+import androidx.appcompat.widget.wps.fc.hssf.record.Record;
+import androidx.appcompat.widget.wps.fc.hssf.record.RecordFormatException;
+import androidx.appcompat.widget.wps.fc.hssf.record.ScenarioProtectRecord;
+
+/* JADX INFO: loaded from: classes.dex */
+public final class WorksheetProtectionBlock extends RecordAggregate {
+    private ObjectProtectRecord _objectProtectRecord;
+    private PasswordRecord _passwordRecord;
+    private ProtectRecord _protectRecord;
+    private ScenarioProtectRecord _scenarioProtectRecord;
+
+    private void checkNotPresent(Record record) {
+        if (record == null) {
+            return;
+        }
+        throw new RecordFormatException("Duplicate PageSettingsBlock record (sid=0x" + Integer.toHexString(record.getSid()) + ")");
+    }
+
+    private static ObjectProtectRecord createObjectProtect() {
+        ObjectProtectRecord objectProtectRecord = new ObjectProtectRecord();
+        objectProtectRecord.setProtect(false);
+        return objectProtectRecord;
+    }
+
+    private static PasswordRecord createPassword() {
+        return new PasswordRecord(0);
+    }
+
+    private static ScenarioProtectRecord createScenarioProtect() {
+        ScenarioProtectRecord scenarioProtectRecord = new ScenarioProtectRecord();
+        scenarioProtectRecord.setProtect(false);
+        return scenarioProtectRecord;
+    }
+
+    private PasswordRecord getPassword() {
+        if (this._passwordRecord == null) {
+            this._passwordRecord = createPassword();
+        }
+        return this._passwordRecord;
+    }
+
+    private ProtectRecord getProtect() {
+        if (this._protectRecord == null) {
+            this._protectRecord = new ProtectRecord(false);
+        }
+        return this._protectRecord;
+    }
+
+    public static boolean isComponentRecord(int i10) {
+        return i10 == 18 || i10 == 19 || i10 == 99 || i10 == 221;
+    }
+
+    private boolean readARecord(RecordStream recordStream) {
+        int iPeekNextSid = recordStream.peekNextSid();
+        if (iPeekNextSid == 18) {
+            checkNotPresent(this._protectRecord);
+            this._protectRecord = (ProtectRecord) recordStream.getNext();
+            return true;
+        }
+        if (iPeekNextSid == 19) {
+            checkNotPresent(this._passwordRecord);
+            this._passwordRecord = (PasswordRecord) recordStream.getNext();
+            return true;
+        }
+        if (iPeekNextSid == 99) {
+            checkNotPresent(this._objectProtectRecord);
+            this._objectProtectRecord = (ObjectProtectRecord) recordStream.getNext();
+            return true;
+        }
+        if (iPeekNextSid != 221) {
+            return false;
+        }
+        checkNotPresent(this._scenarioProtectRecord);
+        this._scenarioProtectRecord = (ScenarioProtectRecord) recordStream.getNext();
+        return true;
+    }
+
+    private static void visitIfPresent(Record record, RecordAggregate.RecordVisitor recordVisitor) {
+        if (record != null) {
+            recordVisitor.visitRecord(record);
+        }
+    }
+
+    public void addRecords(RecordStream recordStream) {
+        while (readARecord(recordStream)) {
+        }
+    }
+
+    public ScenarioProtectRecord getHCenter() {
+        return this._scenarioProtectRecord;
+    }
+
+    public int getPasswordHash() {
+        PasswordRecord passwordRecord = this._passwordRecord;
+        if (passwordRecord == null) {
+            return 0;
+        }
+        return passwordRecord.getPassword();
+    }
+
+    public PasswordRecord getPasswordRecord() {
+        return this._passwordRecord;
+    }
+
+    public boolean isObjectProtected() {
+        ObjectProtectRecord objectProtectRecord = this._objectProtectRecord;
+        return objectProtectRecord != null && objectProtectRecord.getProtect();
+    }
+
+    public boolean isScenarioProtected() {
+        ScenarioProtectRecord scenarioProtectRecord = this._scenarioProtectRecord;
+        return scenarioProtectRecord != null && scenarioProtectRecord.getProtect();
+    }
+
+    public boolean isSheetProtected() {
+        ProtectRecord protectRecord = this._protectRecord;
+        return protectRecord != null && protectRecord.getProtect();
+    }
+
+    public void protectSheet(String str, boolean z10, boolean z11) {
+        if (str == null) {
+            this._passwordRecord = null;
+            this._protectRecord = null;
+            this._objectProtectRecord = null;
+            this._scenarioProtectRecord = null;
+            return;
+        }
+        ProtectRecord protect = getProtect();
+        PasswordRecord password = getPassword();
+        protect.setProtect(true);
+        password.setPassword(PasswordRecord.hashPassword(str));
+        if (this._objectProtectRecord == null && z10) {
+            ObjectProtectRecord objectProtectRecordCreateObjectProtect = createObjectProtect();
+            objectProtectRecordCreateObjectProtect.setProtect(true);
+            this._objectProtectRecord = objectProtectRecordCreateObjectProtect;
+        }
+        if (this._scenarioProtectRecord == null && z11) {
+            ScenarioProtectRecord scenarioProtectRecordCreateScenarioProtect = createScenarioProtect();
+            scenarioProtectRecordCreateScenarioProtect.setProtect(true);
+            this._scenarioProtectRecord = scenarioProtectRecordCreateScenarioProtect;
+        }
+    }
+
+    @Override // androidx.appcompat.widget.wps.fc.hssf.record.aggregates.RecordAggregate
+    public void visitContainedRecords(RecordAggregate.RecordVisitor recordVisitor) {
+        visitIfPresent(this._protectRecord, recordVisitor);
+        visitIfPresent(this._objectProtectRecord, recordVisitor);
+        visitIfPresent(this._scenarioProtectRecord, recordVisitor);
+        visitIfPresent(this._passwordRecord, recordVisitor);
+    }
+}
